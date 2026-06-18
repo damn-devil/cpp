@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Изучение программирования — все темы экзамена</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:#0f0f1a;color:#e0e0e0;min-height:100vh}
+header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:20px 40px;border-bottom:1px solid #2a2a4a;display:flex;align-items:center;gap:15px}
+header h1{font-size:22px;font-weight:700;background:linear-gradient(90deg,#7c9dff,#ff6b9d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.menu{max-width:1200px;margin:40px auto;padding:0 20px}
+.menu h2{font-size:28px;margin-bottom:8px;color:#f0f0ff}
+.menu p{color:#8888aa;margin-bottom:30px;font-size:16px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.menu-card{background:linear-gradient(145deg,#1a1a2e,#1e1e35);border:1px solid #2a2a4a;border-radius:16px;padding:24px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.menu-card:hover{transform:translateY(-4px);border-color:#7c9dff55;box-shadow:0 8px 30px #00000044}
+.menu-card .icon{font-size:32px;margin-bottom:12px}
+.menu-card h3{font-size:18px;color:#f0f0ff;margin-bottom:6px}
+.menu-card p{font-size:13px;color:#8888aa;line-height:1.5}
+.menu-card .badge{position:absolute;top:16px;right:16px;background:#7c9dff22;color:#7c9dff;padding:3px 10px;border-radius:20px;font-size:11px;border:1px solid #7c9dff33}
+.topic-view{max-width:960px;margin:30px auto;padding:0 20px;display:none}
+.tabs{display:flex;gap:4px;background:#1a1a2e;border-radius:12px;padding:4px;margin-bottom:24px;border:1px solid #2a2a4a;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{flex:1;padding:12px 16px;text-align:center;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;color:#8888aa;transition:all .3s;white-space:nowrap;min-width:80px;-webkit-tap-highlight-color:transparent;user-select:none}
+.tab:hover{color:#c0c0e0;background:rgba(255,255,255,.05)}
+.tab.active{background:linear-gradient(135deg,#7c9dff33,#ff6b9d33);color:#f0f0ff;border:1px solid #7c9dff44}
+.content-section{display:none;animation:fadeIn .3s}
+.content-section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.theory-block{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:12px;padding:20px;margin-bottom:12px}
+.theory-block h3{color:#f0f0ff;margin-bottom:10px;font-size:17px;display:flex;align-items:center;gap:10px}
+.theory-block h3 .num{background:#7c9dff22;color:#7c9dff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.theory-block p{color:#c0c0d0;line-height:1.7;margin-bottom:8px;font-size:15px}
+.theory-block ul{padding-left:20px;color:#c0c0d0;line-height:1.8;font-size:14px}
+.theory-block ul li{margin-bottom:3px}
+.theory-block .highlight{background:#7c9dff11;border-left:3px solid #7c9dff;padding:10px 14px;border-radius:0 6px 6px 0;margin:8px 0;color:#b0b0e0;font-size:13px}
+.theory-block .tip{background:#ff6b9d11;border-left:3px solid #ff6b9d;padding:10px 14px;border-radius:0 6px 6px 0;margin:8px 0;color:#b0b0e0;font-size:13px}
+.theory-block .key{display:inline-block;background:#7c9dff22;color:#7c9dff;padding:2px 10px;border-radius:6px;font-size:13px;font-weight:600}
+.code-block{background:#0a0a15;border:1px solid #2a2a4a;border-radius:12px;margin-bottom:14px;overflow:hidden}
+.code-block .code-header{background:#12121e;padding:10px 18px;border-bottom:1px solid #2a2a4a;display:flex;justify-content:space-between;align-items:center}
+.code-block .code-header span{color:#8888aa;font-size:12px}
+.code-block pre{overflow-x:auto;padding:14px 18px;font-size:13px;line-height:1.6;font-family:"Courier New",monospace;color:#c0c0e0;counter-reset:line;tab-size:4}
+.code-block pre .cline{display:block;position:relative;padding-left:42px;min-height:20px;transition:.2s}
+.code-block pre .cline::before{counter-increment:line;content:counter(line);position:absolute;left:0;width:32px;text-align:right;color:#444;font-size:11px}
+.code-block pre .cline.active{background:#7c9dff18;border-radius:4px}
+.code-block pre .cline.active::before{color:#7c9dff;font-weight:700}
+.execution-view{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:12px;padding:18px;margin-bottom:14px}
+.execution-view .step-controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.execution-view .step-controls button{background:#2a2a4a;border:1px solid #3a3a5a;color:#c0c0e0;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;transition:.2s}
+.execution-view .step-controls button:hover{background:#3a3a5a}
+.execution-view .step-controls button:disabled{opacity:.4;cursor:default}
+.execution-view .step-controls button.primary{background:linear-gradient(135deg,#7c9dff33,#ff6b9d33);border-color:#7c9dff55}
+.execution-view .step-info{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0a0a15;border-radius:8px;margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.execution-view .step-info .step-num{color:#7c9dff;font-weight:600;font-size:13px}
+.execution-view .step-info .step-desc{color:#c0c0d0;font-size:13px}
+.state-visual{background:#0a0a15;border:1px solid #2a2a4a;border-radius:8px;padding:14px;margin-top:10px}
+.vis-container{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:12px;padding:20px;margin-bottom:14px}
+.vis-container h3{color:#f0f0ff;margin-bottom:14px;font-size:17px}
+.vis-controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.vis-controls button,.vis-controls input{background:#2a2a4a;border:1px solid #3a3a5a;color:#c0c0e0;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12px;transition:.2s}
+.vis-controls button:hover{background:#3a3a5a}
+.vis-controls input[type="text"],.vis-controls input[type="number"]{background:#0a0a15;min-width:80px;outline:none}
+.vis-controls input:focus{border-color:#7c9dff}
+.vis-canvas{background:#0a0a15;border:1px solid #2a2a4a;border-radius:8px;min-height:160px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stack-vis{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;width:100%}
+.stack-item{background:linear-gradient(135deg,#2a2a4a,#3a3a5a);border:1px solid #4a4a6a;border-radius:6px;padding:8px 20px;text-align:center;font-family:monospace;font-size:14px;min-width:70px;transition:.3s}
+.stack-item.top{background:linear-gradient(135deg,#7c9dff33,#7c9dff22);border-color:#7c9dff66}
+.queue-vis{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.queue-item{background:linear-gradient(135deg,#2a2a4a,#3a3a5a);border:1px solid #4a4a6a;border-radius:6px;padding:8px 14px;text-align:center;font-family:monospace;font-size:13px;transition:.3s}
+.queue-arrow{color:#555;font-size:16px}
+.deque-vis{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.deque-item{background:linear-gradient(135deg,#2a2a4a,#3a3a5a);border:1px solid #4a4a6a;border-radius:6px;padding:8px 14px;text-align:center;font-family:monospace;font-size:13px;transition:.3s}
+.rec-call{background:linear-gradient(135deg,#2a2a4a,#3a3a5a);border:1px solid #4a4a6a;border-radius:6px;padding:6px 14px;font-family:monospace;font-size:12px;width:100%;max-width:400px;transition:.3s}
+.rec-call.active{background:linear-gradient(135deg,#7c9dff33,#7c9dff22);border-color:#7c9dff66}
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:8px;margin:10px 0;align-items:flex-start}
+.callout.info{background:#7c9dff11;border:1px solid #7c9dff33}
+.callout .callout-text{font-size:13px;color:#c0c0d0;line-height:1.5}
+.sort-bars{display:flex;align-items:flex-end;gap:4px;width:100%;height:160px;justify-content:center}
+.sort-bar{background:linear-gradient(180deg,#7c9dff,#5a7de0);border-radius:4px 4px 0 0;transition:.3s;min-width:28px;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-size:12px;font-weight:600;padding-bottom:4px}
+.sort-bar.active{background:linear-gradient(180deg,#ff6b9d,#e0557a)}
+.sort-bar.pivot{background:linear-gradient(180deg,#ffb86b,#e09d55)}
+.sort-bar.sorted{background:linear-gradient(180deg,#4ade80,#38b868)}
+.rpn-steps{width:100%}
+.rpn-step{display:flex;align-items:center;gap:10px;padding:6px 10px;margin:3px 0;background:#0a0a15;border-radius:6px;border-left:3px solid #2a2a4a;font-family:monospace;font-size:12px}
+.rpn-step.current{border-left-color:#7c9dff;background:#7c9dff08}
+.tree-vis{display:flex;flex-direction:column;align-items:center;width:100%}
+.tree-level{display:flex;justify-content:center;gap:30px;margin:3px 0;flex-wrap:wrap}
+.tree-node{background:linear-gradient(135deg,#2a2a4a,#3a3a5a);border:2px solid #4a4a6a;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:13px;transition:.3s}
+.tree-node.root{border-color:#7c9dff;background:linear-gradient(135deg,#7c9dff33,#7c9dff22)}
+.tree-node.highlight{border-color:#ff6b9d;background:#ff6b9d22}
+.floating-back{position:fixed;bottom:24px;right:24px;z-index:999;background:linear-gradient(135deg,#7c9dff,#6a8de0);border:none;color:#fff;padding:12px 20px;border-radius:30px;cursor:pointer;font-size:14px;font-weight:600;box-shadow:0 4px 20px #00000066;display:none;transition:.3s}
+.floating-back:hover{transform:scale(1.05);box-shadow:0 6px 30px #00000088}
+.floating-back .arrow{display:inline-block;margin-right:6px}
+@media(max-width:768px){
+header{padding:14px 16px}header h1{font-size:17px}.menu{margin:24px auto;padding:0 12px}
+.menu h2{font-size:22px}.menu p{font-size:14px}.menu-grid{grid-template-columns:1fr;gap:12px}
+.menu-card{padding:18px}.menu-card .icon{font-size:28px}.menu-card h3{font-size:16px}
+.tab{padding:10px 10px;font-size:11px;min-width:70px}
+.topic-view{padding:0 10px;margin:20px auto}
+.theory-block,.execution-view,.vis-container{padding:12px}
+.theory-block p,.theory-block ul{font-size:14px}
+.code-block pre{font-size:11px;padding:10px 12px}
+.code-block pre .cline{padding-left:32px}
+.code-block pre .cline::before{width:24px;font-size:10px}
+.stack-item{padding:6px 14px;min-width:56px;font-size:12px}
+.sort-bar{min-width:20px;font-size:10px}
+.tree-node{width:34px;height:34px;font-size:11px}
+.floating-back{bottom:16px;right:16px;padding:10px 16px;font-size:12px}
+}
+@media(max-width:480px){
+header h1{font-size:15px}.menu h2{font-size:18px}.menu-card{padding:14px}
+.menu-card .icon{font-size:24px}.menu-card h3{font-size:14px}
+.tab{padding:8px 6px;font-size:10px;min-width:56px}
+.theory-block,.execution-view,.vis-container{padding:8px}
+.code-block pre{font-size:10px;padding:6px 8px}
+.tree-level{gap:16px}.tree-node{width:28px;height:28px;font-size:10px}
+.sort-bar{min-width:14px;font-size:9px}
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#0a0a15}
+::-webkit-scrollbar-thumb{background:#3a3a5a;border-radius:3px}
+</style>
+</head><body>
+<header>
+<h1 id="mainTitle">📚 Изучение программирования</h1>
+</header>
+<button class="floating-back" id="floatBack" onclick="showMenu()"><span class="arrow">←</span> Назад в меню</button>
+<div class="menu" id="mainMenu">
+<h2>Выберите тему для изучения</h2>
+<p>Все темы из экзаменационных билетов — с теорией, разбором кода, пошаговым выполнением и интерактивной визуализацией</p>
+<div class="menu-grid" id="menuGrid"></div>
+</div>
+<div class="topic-view" id="topicView">
+<div class="tabs" id="tabs">
+<div class="tab active" data-tab="theory" onclick="switchTab('theory')">📖 Теория</div>
+<div class="tab" data-tab="code" onclick="switchTab('code')">💻 Код</div>
+<div class="tab" data-tab="execution" onclick="switchTab('execution')">🔍 Выполнение</div>
+<div class="tab" data-tab="visualization" onclick="switchTab('visualization')">🎨 Визуализация</div>
+</div>
+<div class="content-section active" id="theorySection"></div>
+<div class="content-section" id="codeSection"></div>
+<div class="content-section" id="executionSection"></div>
+<div class="content-section" id="visualizationSection"></div>
+</div>
+<script>
+const topicsMeta = {"recursion": {"title": "Рекурсия", "icon": "🔄", "badge": "Функции", "shortDesc": "Цепная дробь — рекурсивная функция, базовый случай и шаг рекурсии"}, "selectionSort": {"title": "Сортировка выбором", "icon": "🔢", "badge": "Массивы", "shortDesc": "Находим минимальный элемент и ставим его в начало — повторяем"}, "quickSort": {"title": "Быстрая сортировка (Хоара)", "icon": "⚡", "badge": "Массивы", "shortDesc": "Делим массив относительно опорного элемента и рекурсивно сортируем части"}, "stack": {"title": "Стек", "icon": "📚", "badge": "Структуры данных", "shortDesc": "LIFO — последним пришёл, первым ушёл. Push/Pop"}, "tree": {"title": "Бинарное дерево", "icon": "🌳", "badge": "Структуры данных", "shortDesc": "Бинарное дерево поиска: вставка, обходы, min/max, удаление"}, "queue": {"title": "Очередь (однонаправленная)", "icon": "📋", "badge": "Структуры данных", "shortDesc": "FIFO — первый пришёл, первый ушёл"}, "deque": {"title": "Двунаправленная очередь", "icon": "↔️", "badge": "Структуры данных", "shortDesc": "Deque — добавление/удаление с обоих концов"}, "rpn": {"title": "ОПЗ (Обратная польская запись)", "icon": "🧮", "badge": "Алгоритмы", "shortDesc": "Преобразование инфикс→постфикс и вычисление выражений"}};
+const topicsData = {"recursion": {"code": ["#include <iostream>", "using namespace std;", "", "// Рекурсивная функция цепной дроби", "double rec(double x, int n) {", "    if (n == 0) return 0;           // Базовый случай", "    return 1.0 / (x + rec(x, n-1));  // Шаг рекурсии", "}", "", "int main() {", "    double x; int n;", "    cout << \"x = \"; cin >> x;", "    cout << \"n = \"; cin >> n;", "    cout << \"Результат: \" << rec(x, n) << endl;", "    return 0;", "}"], "theory": [{"title": "Что такое рекурсия?", "content": "<p><span class=\"key\">Рекурсия</span> — когда функция вызывает саму себя. Как матрёшка.</p><p>Любая рекурсивная функция состоит из двух частей:</p><ul><li><strong>Базовый случай</strong> — условие остановки (иначе — бесконечность)</li><li><strong>Шаг рекурсии</strong> — вызов с изменёнными аргументами</li></ul>"}, {"title": "Стек вызовов", "content": "<p>Компьютер запоминает место вызова в <span class=\"key\">стеке вызовов</span>. Каждый вызов создаёт <strong>НОВУЮ копию</strong> переменных.</p><div class=\"highlight\"><strong>🧠 Важно:</strong> Базовый случай — ПЕРВЫМ в функции!</div>"}, {"title": "Цепная дробь", "content": "<p>Формула: 1/(x + 1/(x + 1/(x + ...)))</p><p>n=0 → 0; n=1 → 1/x; n=2 → 1/(x+1/x) ...</p><div class=\"tip\"><strong>💡 Как понять:</strong> Начните с n=0. Каждый шаг — подставьте результат предыдущего в 1/(x+предыдущий).</div>"}], "codeExplanation": [{"icon": "📌", "text": "<strong>double rec(double x, int n):</strong> функция возвращает дробное число, принимает x и глубину n"}, {"icon": "🛑", "text": "<strong>if (n == 0) return 0</strong> — БАЗОВЫЙ СЛУЧАЙ. Обязателен! Без него — бесконечная рекурсия."}, {"icon": "🔄", "text": "<strong>return 1.0 / (x + rec(x, n-1))</strong> — шаг рекурсии. Функция вызывает САМА СЕБЯ с n-1."}, {"icon": "📥", "text": "<strong>main():</strong> ввод x и n, вызов rec(), вывод результата."}], "execution": [{"line": 4, "desc": "В main() вызываем rec(2.0, 3) — цепная дробь глубиной 3", "state": {"type": "call", "params": "x=2.0, n=3", "stack": []}}, {"line": 4, "desc": "ВХОД в функцию rec() с параметрами x=2.0, n=3", "state": {"type": "call", "params": "x=2.0, n=3", "stack": ["rec(2.0,3)"]}}, {"line": 5, "desc": "Проверка: n == 0? n=3 — нет, идём дальше", "state": {"type": "check", "n": 3, "stack": ["rec(2.0,3)"]}}, {"line": 6, "desc": "Нужно вычислить rec(2.0, 2). НОВЫЙ ВЫЗОВ!", "state": {"type": "call", "params": "x=2.0, n=2", "stack": ["rec(2.0,3)", "rec(2.0,2)"]}}, {"line": 5, "desc": "В rec(2.0,2): n=2, не 0", "state": {"type": "check", "n": 2, "stack": ["rec(2.0,3)", "rec(2.0,2)"]}}, {"line": 6, "desc": "Нужно rec(2.0, 1). НОВЫЙ ВЫЗОВ!", "state": {"type": "call", "params": "x=2.0, n=1", "stack": ["rec(2.0,3)", "rec(2.0,2)", "rec(2.0,1)"]}}, {"line": 5, "desc": "В rec(2.0,1): n=1, не 0", "state": {"type": "check", "n": 1, "stack": ["rec(2.0,3)", "rec(2.0,2)", "rec(2.0,1)"]}}, {"line": 6, "desc": "Нужно rec(2.0, 0). ПОСЛЕДНИЙ ВЫЗОВ!", "state": {"type": "call", "params": "x=2.0, n=0", "stack": ["rec(2.0,3)", "rec(2.0,2)", "rec(2.0,1)", "rec(2.0,0)"]}}, {"line": 5, "desc": "В rec(2.0,0): n == 0! БАЗОВЫЙ СЛУЧАЙ! Возвращаем 0", "state": {"type": "return", "value": 0, "stack": ["rec(2.0,3)", "rec(2.0,2)", "rec(2.0,1)"]}}, {"line": 6, "desc": "В rec(2.0,1): 1.0/(2.0 + 0) = 0.5. Возвращаем 0.5", "state": {"type": "return", "value": 0.5, "stack": ["rec(2.0,3)", "rec(2.0,2)"]}}, {"line": 6, "desc": "В rec(2.0,2): 1.0/(2.0 + 0.5) = 0.4. Возвращаем 0.4", "state": {"type": "return", "value": 0.4, "stack": ["rec(2.0,3)"]}}, {"line": 6, "desc": "В rec(2.0,3): 1.0/(2.0 + 0.4) = 0.4167. Возвращаем 0.4167 в main()", "state": {"type": "return", "value": 0.4167, "stack": []}}, {"line": 13, "desc": "main() получает 0.4167, выводит на экран. Готово!", "state": {"type": "done", "result": 0.4167}}], "visualization": "recursion"}, "selectionSort": {"code": ["#include <iostream>", "using namespace std;", "", "// Сортировка выбором: находим минимум, ставим в начало", "void selectionSort(int arr[], int n) {", "    for (int i = 0; i < n - 1; i++) {", "        int min = i;                    // считаем arr[i] минимальным", "        for (int j = i + 1; j < n; j++) {", "            if (arr[j] < arr[min]) {    // нашли меньший?", "                min = j;                // запоминаем", "            }", "        }", "        if (min != i) {                 // нужен обмен?", "            int temp = arr[i];", "            arr[i] = arr[min];", "            arr[min] = temp;", "        }", "    }", "}", "", "int main() {", "    int n = 5;", "    int arr[] = {5, 3, 8, 1, 9};", "    selectionSort(arr, n);", "    for (int i = 0; i < n; i++)", "        cout << arr[i] << \" \";", "    return 0;", "}"], "theory": [{"title": "Идея сортировки выбором", "content": "<p><span class=\"key\">Selection Sort</span> — простейшая сортировка:</p><ul><li>Находим <strong>минимальный</strong> элемент в массиве</li><li>Меняем его с <strong>первым</strong> элементом</li><li>Повторяем для оставшейся части</li></ul>"}, {"title": "Как запомнить", "content": "<div class=\"tip\"><strong>💡</strong> \"Два цикла: внешний — позиция, внутренний — поиск. Нашёл минимум — поменял.\"</div><p>Сложность: O(n²) — всегда n(n-1)/2 сравнений.</p>"}], "codeExplanation": [{"icon": "🔄", "text": "<strong>Внешний цикл for i:</strong> идёт от 0 до n-2. i — позиция, куда ставим текущий минимум."}, {"icon": "🎯", "text": "<strong>int min = i:</strong> пока считаем arr[i] минимальным в неотсортированной части."}, {"icon": "🔍", "text": "<strong>Внутренний цикл for j:</strong> проходит по оставшейся части, ищет реальный минимум."}, {"icon": "🔄", "text": "<strong>if (arr[j] < arr[min]):</strong> нашли элемент меньше текущего минимума → запоминаем его индекс."}, {"icon": "🔄", "text": "<strong>if (min != i):</strong> если нашли меньший элемент — меняем arr[i] и arr[min] через temp."}], "execution": [{"line": 21, "desc": "main(): int arr[] = {5, 3, 8, 1, 9}, n=5", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": -1, "j": -1, "min": -1}}, {"line": 22, "desc": "Вызов selectionSort(arr, 5)", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": -1, "j": -1, "min": -1}}, {"line": 5, "desc": "i=0. Начинаем первый проход. Жёлтый — текущая позиция i=0", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": 0, "j": -1, "min": 0}}, {"line": 6, "desc": "min = i = 0 (значение 5). Пока считаем arr[0] минимальным.", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": 0, "j": -1, "min": 0}}, {"line": 7, "desc": "j=1: 3 < 5? ДА! Новый минимум — arr[1]=3", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": 0, "j": 1, "min": 1}}, {"line": 7, "desc": "j=2: 8 < 3? НЕТ.", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": 0, "j": 2, "min": 1}}, {"line": 7, "desc": "j=3: 1 < 3? ДА! Новый минимум — arr[3]=1", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": 0, "j": 3, "min": 3}}, {"line": 7, "desc": "j=4: 9 < 1? НЕТ.", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": 0, "j": 4, "min": 3}}, {"line": 12, "desc": "Внутренний цикл окончен. min(3) ≠ i(0) → меняем arr[0] и arr[3]", "state": {"type": "array", "arr": [5, 3, 8, 1, 9], "i": 0, "min": 3, "swap": true}}, {"line": 14, "desc": "temp=5, arr[0]=1, arr[3]=5. Результат: [1,3,8,5,9]", "state": {"type": "array", "arr": [1, 3, 8, 5, 9], "i": 0}}, {"line": 5, "desc": "i=1. arr[1]=3. Ищем в [3,8,5,9] — минимум на месте (3).", "state": {"type": "array", "arr": [1, 3, 8, 5, 9], "i": 1}}, {"line": 12, "desc": "min(1) = i(1) → обмен не нужен.", "state": {"type": "array", "arr": [1, 3, 8, 5, 9], "i": 1}}, {"line": 5, "desc": "i=2. Ищем в [8,5,9]: j=3 → 5<8 → min=3.", "state": {"type": "array", "arr": [1, 3, 8, 5, 9], "i": 2, "j": 3, "min": 3}}, {"line": 14, "desc": "Меняем arr[2] и arr[3]: [1,3,5,8,9]", "state": {"type": "array", "arr": [1, 3, 5, 8, 9], "i": 2}}, {"line": 5, "desc": "i=3. arr[3]=8, j=4: 9<8? НЕТ. Готово!", "state": {"type": "array", "arr": [1, 3, 5, 8, 9], "i": 3}}, {"line": 24, "desc": "Массив отсортирован: [1,3,5,8,9]. Выводим на экран.", "state": {"type": "array", "arr": [1, 3, 5, 8, 9], "done": true}}], "visualization": "sorting"}, "quickSort": {"code": ["#include <iostream>", "using namespace std;", "", "// Быстрая сортировка (Хоара) — нерекурсивное разделение", "void quickSort(int arr[], int left, int right) {", "    if (left >= right) return;", "    int mid = arr[(left + right) / 2];   // опорный элемент", "    int i = left, j = right;", "    while (i <= j) {", "        while (arr[i] < mid) i++;        // ищем большой слева", "        while (arr[j] > mid) j--;        // ищем маленький справа", "        if (i <= j) {", "            int temp = arr[i]; arr[i] = arr[j]; arr[j] = temp;", "            i++; j--;", "        }", "    }", "    if (left < j) quickSort(arr, left, j);     // левая часть", "    if (i < right) quickSort(arr, i, right);   // правая часть", "}", "", "int main() {", "    int arr[] = {5, 3, 8, 1, 9};", "    quickSort(arr, 0, 4);", "    for (int i = 0; i < 5; i++)", "        cout << arr[i] << \" \";", "    return 0;", "}"], "theory": [{"title": "Идея быстрой сортировки", "content": "<p><span class=\"key\">QuickSort</span> — \"разделяй и властвуй\":</p><ul><li>Выбираем <strong>опорный элемент (pivot)</strong> — середину</li><li>Два указателя i (слева) и j (справа) движутся навстречу</li><li>i ищет элемент ≥ pivot, j — ≤ pivot. Меняем их местами.</li><li>Рекурсивно сортируем левую и правую части</li></ul>"}, {"title": "Два указателя", "content": "<div class=\"highlight\"><strong>🧠 Суть:</strong> i двигается вправо, пока arr[i] < mid. j — влево, пока arr[j] > mid. Когда оба нашли \"неправильный\" элемент — меняем их местами.</div>"}], "codeExplanation": [{"icon": "🛑", "text": "<strong>if (left >= right) return:</strong> базовый случай — массив из 1 элемента уже отсортирован."}, {"icon": "🎯", "text": "<strong>mid = arr[(left+right)/2]:</strong> опорный элемент из середины. Относительно него делим массив."}, {"icon": "👆", "text": "<strong>while (arr[i] < mid) i++:</strong> двигаем i вправо, пока элемент МЕНЬШЕ опорного (эти на своих местах)."}, {"icon": "👆", "text": "<strong>while (arr[j] > mid) j--:</strong> двигаем j влево, пока элемент БОЛЬШЕ опорного."}, {"icon": "🔄", "text": "<strong>if (i <= j):</strong> нашли пару — arr[i] ≥ mid и arr[j] ≤ mid. Меняем их местами! i++, j--."}, {"icon": "🔄", "text": "<strong>Рекурсивные вызовы:</strong> сортируем левую [left..j] и правую [i..right] части."}], "execution": [{"line": 20, "desc": "main(): arr = {5,3,8,1,9}, вызываем quickSort(arr, 0, 4)", "state": {"type": "qsort", "arr": [5, 3, 8, 1, 9], "left": 0, "right": 4, "i": -1, "j": -1, "mid": -1}}, {"line": 5, "desc": "left(0) < right(4) → продолжаем", "state": {"type": "qsort", "arr": [5, 3, 8, 1, 9], "left": 0, "right": 4}}, {"line": 6, "desc": "mid = arr[(0+4)/2] = arr[2] = 8. Опорный элемент — 8.", "state": {"type": "qsort", "arr": [5, 3, 8, 1, 9], "left": 0, "right": 4, "mid": 8}}, {"line": 7, "desc": "i=0, j=4. Начинаем разделение.", "state": {"type": "qsort", "arr": [5, 3, 8, 1, 9], "left": 0, "right": 4, "i": 0, "j": 4, "mid": 8}}, {"line": 9, "desc": "i=0: 5<8? ДА → i=1. 3<8? ДА → i=2. 8<8? НЕТ. i=2.", "state": {"type": "qsort", "arr": [5, 3, 8, 1, 9], "i": 2, "j": 4, "mid": 8}}, {"line": 10, "desc": "j=4: 9>8? ДА → j=3. 1>8? НЕТ. j=3.", "state": {"type": "qsort", "arr": [5, 3, 8, 1, 9], "i": 2, "j": 3, "mid": 8}}, {"line": 11, "desc": "i(2) ≤ j(3) → меняем arr[2]=8 и arr[3]=1. i=3, j=2.", "state": {"type": "qsort", "arr": [5, 3, 1, 8, 9], "i": 3, "j": 2, "mid": 8, "swap": true}}, {"line": 8, "desc": "while(i ≤ j): 3 ≤ 2? НЕТ. Разделение закончено!", "state": {"type": "qsort", "arr": [5, 3, 1, 8, 9], "i": 3, "j": 2, "mid": 8}}, {"line": 16, "desc": "left(0) < j(2) → quickSort(arr, 0, 2) — левая часть [5,3,1]", "state": {"type": "qsort", "arr": [5, 3, 1, 8, 9], "left": 0, "right": 2}}, {"line": 6, "desc": "mid = arr[1] = 3. i=0, j=2.", "state": {"type": "qsort", "arr": [5, 3, 1, 8, 9], "left": 0, "right": 2, "i": 0, "j": 2, "mid": 3}}, {"line": 9, "desc": "i=0: 5<3? НЕТ. j=2: 1>3? НЕТ. i(0)≤j(2) → меняем 5↔1. i=1, j=1.", "state": {"type": "qsort", "arr": [1, 3, 5, 8, 9], "i": 1, "j": 1, "mid": 3, "swap": true}}, {"line": 16, "desc": "left(0) < j(0)? НЕТ. i(2) < right(2)? НЕТ. Левая часть готова!", "state": {"type": "qsort", "arr": [1, 3, 5, 8, 9]}}, {"line": 17, "desc": "Возвращаемся. i(3) < right(4) → quickSort(arr, 3, 4) — правая часть", "state": {"type": "qsort", "arr": [1, 3, 5, 8, 9], "left": 3, "right": 4}}, {"line": 5, "desc": "left(3) < right(4). mid=arr[3]=8. i=3, j=4.", "state": {"type": "qsort", "arr": [1, 3, 5, 8, 9], "left": 3, "right": 4, "i": 3, "j": 4, "mid": 8}}, {"line": 11, "desc": "i=3 ≤ j=4 → меняем arr[3] и arr[4] (8↔9). i=4, j=3.", "state": {"type": "qsort", "arr": [1, 3, 5, 9, 8], "i": 4, "j": 3, "mid": 8, "swap": true}}, {"line": 8, "desc": "4 ≤ 3? НЕТ. Разделение левой части [3..4] завершено.", "state": {"type": "qsort", "arr": [1, 3, 5, 8, 9]}}, {"line": 22, "desc": "Массив полностью отсортирован: [1,3,5,8,9]!", "state": {"type": "qsort", "arr": [1, 3, 5, 8, 9], "done": true}}], "visualization": "quicksort"}, "stack": {"code": ["#include <iostream>", "using namespace std;", "", "struct Stack {             // узел стека", "    int info;              // данные", "    Stack* next;           // указатель на следующий (к дну)", "};", "", "Stack* push(Stack* top, int val) {", "    Stack* node = new Stack;", "    node->info = val;", "    node->next = top;      // новый элемент → на старую вершину", "    return node;           // новая вершина", "}", "", "Stack* pop(Stack* top, int& val) {", "    if (top == NULL) return NULL;", "    Stack* temp = top;", "    val = top->info;       // забираем значение", "    top = top->next;       // сдвигаем вершину", "    delete temp;           // удаляем старую вершину", "    return top;", "}", "", "void view(Stack* top) {", "    if (top == NULL) { cout << \"Стек пуст\" << endl; return; }", "    Stack* curr = top;", "    while (curr) { cout << (char)curr->info << \" \"; curr = curr->next; }", "}", "", "int main() {", "    Stack* st = NULL;", "    st = push(st, 65);     // A", "    st = push(st, 66);     // B", "    st = push(st, 67);     // C", "    int val;", "    st = pop(st, val);     // удаляем C", "    view(st);              // B A", "    return 0;", "}"], "theory": [{"title": "Что такое стек?", "content": "<p><span class=\"key\">Стек (Stack)</span> — LIFO (Last In — First Out). Как стопка тарелок: кладёте и берёте СВЕРХУ.</p><p><strong>Операции:</strong></p><ul><li><strong>Push</strong> — добавить на вершину</li><li><strong>Pop</strong> — удалить с вершины</li></ul>"}, {"title": "Устройство", "content": "<p>Реализуется через <strong>связный список</strong>. Указатель <strong>top</strong> — на вершину.</p><div class=\"highlight\"><strong>🧠 Push:</strong> новый элемент → его next = top → top = новый элемент<br><strong>🧠 Pop:</strong> temp = top → top = top->next → delete temp</div>"}], "codeExplanation": [{"icon": "📦", "text": "<strong>struct Stack:</strong> info (данные) + next (указатель к дну). Для стека достаточно."}, {"icon": "➕", "text": "<strong>push:</strong> new node → node->next = top → return node (новая вершина)."}, {"icon": "➖", "text": "<strong>pop:</strong> if (top==NULL) return NULL. temp = top, val = top->info, top = top->next, delete temp."}, {"icon": "⚠️", "text": "<strong>Важно:</strong> pop принимает int& val — значение передаётся по ссылке, чтобы изменить его у вызывающего."}], "execution": [{"line": 32, "desc": "main(): Stack* st = NULL. Стек пуст.", "state": {"type": "stack", "items": []}}, {"line": 33, "desc": "st = push(st, 65). Вызываем push с top=NULL, val='A'(65).", "state": {"type": "stack", "items": []}}, {"line": 9, "desc": "Создаём node. node->info = 'A', node->next = NULL (первый элемент).", "state": {"type": "stack", "items": [], "action": "create A"}}, {"line": 12, "desc": "return node. top → 'A'.", "state": {"type": "stack", "items": ["A"]}}, {"line": 34, "desc": "st = push(st, 66). Создаём node 'B'.", "state": {"type": "stack", "items": ["A"]}}, {"line": 11, "desc": "node->next = top ('A'). 'B' указывает на 'A'.", "state": {"type": "stack", "items": ["A"], "action": "link B→A"}}, {"line": 12, "desc": "return node. top → 'B'. Стек: B→A", "state": {"type": "stack", "items": ["B", "A"]}}, {"line": 35, "desc": "st = push(st, 67). 'C'. Стек: C→B→A", "state": {"type": "stack", "items": ["C", "B", "A"]}}, {"line": 36, "desc": "int val; st = pop(st, val).", "state": {"type": "stack", "items": ["C", "B", "A"]}}, {"line": 17, "desc": "top ≠ NULL. temp = top ('C'). val = top->info = 'C'.", "state": {"type": "stack", "items": ["C", "B", "A"], "action": "pop C"}}, {"line": 19, "desc": "top = top->next ('B'). delete temp.", "state": {"type": "stack", "items": ["B", "A"]}}, {"line": 37, "desc": "view(st): выводим B A. Удалили 'C'.", "state": {"type": "stack", "items": ["B", "A"]}}], "visualization": "stack"}, "tree": {"code": ["#include <iostream>", "using namespace std;", "", "struct tree {             // узел бинарного дерева", "    int info;", "    tree* left;           // левый потомок (меньше)", "    tree* right;          // правый потомок (больше)", "};", "", "tree* create(int val) {", "    tree* node = new tree;", "    node->info = val;", "    node->left = node->right = NULL;", "    return node;", "}", "", "tree* insert(tree* node, int val) {", "    if (node == NULL) return create(val);", "    if (val < node->info)", "        node->left = insert(node->left, val);", "    else if (val > node->info)", "        node->right = insert(node->right, val);", "    return node;", "}", "", "void inorder(tree* node) {", "    if (node == NULL) return;", "    inorder(node->left);      // левое", "    cout << node->info << \" \"; // корень", "    inorder(node->right);     // правое", "}", "", "tree* min(tree* node) {", "    while (node->left != NULL)", "        node = node->left;", "    return node;", "}", "", "int main() {", "    tree* root = NULL;", "    root = insert(root, 5);", "    root = insert(root, 3);", "    root = insert(root, 8);", "    root = insert(root, 1);", "    root = insert(root, 4);", "    inorder(root);", "    return 0;", "}"], "theory": [{"title": "Что такое бинарное дерево?", "content": "<p><span class=\"key\">BST</span> — каждый узел имеет ≤2 потомков:</p><ul><li><strong>Левый</strong> — значения <strong>МЕНЬШЕ</strong> родителя</li><li><strong>Правый</strong> — значения <strong>БОЛЬШЕ</strong> родителя</li></ul><p>Поиск быстрый — на каждом шаге отбрасываем половину!</p>"}, {"title": "Обходы", "content": "<p><strong>1. Preorder:</strong> Корень → Левое → Правое</p><p><strong>2. Inorder:</strong> Левое → Корень → Правое → <span style=\"color:#7c9dff\">отсортированный!</span></p><p><strong>3. Postorder:</strong> Левое → Правое → Корень</p>"}, {"title": "Min/Max", "content": "<p><strong>Min:</strong> всё время влево до NULL</p><p><strong>Max:</strong> всё время вправо до NULL</p>"}], "codeExplanation": [{"icon": "📦", "text": "<strong>struct tree:</strong> info (значение) + left (указатель на левого) + right (указатель на правого)."}, {"icon": "➕", "text": "<strong>insert:</strong> если NULL → create. val < node->info → влево, иначе → вправо. Рекурсия!"}, {"icon": "🔄", "text": "<strong>inorder:</strong> лево → корень → право. Даёт отсортированный массив!"}, {"icon": "⬅️", "text": "<strong>min:</strong> while(node->left != NULL) node = node->left. Самый левый = минимальный."}, {"icon": "🗑️", "text": "<strong>del:</strong> использует postorder — сначала удаляем детей, потом родителя."}], "execution": [{"line": 38, "desc": "root = NULL. Вставляем 5 → insert(root, 5)", "state": {"type": "tree", "items": []}}, {"line": 16, "desc": "node == NULL → create(5). Корень = 5", "state": {"type": "tree", "items": ["5"]}}, {"line": 39, "desc": "Вставляем 3. 3 < 5 → идём влево", "state": {"type": "tree", "items": ["5"], "highlights": ["5"]}}, {"line": 17, "desc": "node->left == NULL → create(3). 3 — левый потомок 5", "state": {"type": "tree", "items": ["5", "3"]}}, {"line": 40, "desc": "Вставляем 8. 8 > 5 → вправо → create(8)", "state": {"type": "tree", "items": ["5", "3", "8"]}}, {"line": 41, "desc": "Вставляем 1. 1 < 5 → 1 < 3 → влево → create(1)", "state": {"type": "tree", "items": ["5", "3", "8", "1"]}}, {"line": 42, "desc": "Вставляем 4. 4 < 5 → 4 > 3 → вправо → create(4)", "state": {"type": "tree", "items": ["5", "3", "8", "1", "4"]}}, {"line": 43, "desc": "inorder(root): 1 → 3 → 4 → 5 → 8. Отсортировано!", "state": {"type": "tree", "items": ["5", "3", "8", "1", "4"], "order": "1 3 4 5 8"}}], "visualization": "tree"}, "queue": {"code": ["#include <iostream>", "using namespace std;", "", "struct Queue {            // узел очереди (однонаправленной)", "    int info;", "    Queue* next;          // только вперёд!", "};", "", "void qpush(Queue** begin, Queue** end, int val) {", "    Queue* node = new Queue;", "    node->info = val;", "    node->next = NULL;           // последний — next=NULL", "    if (*begin == NULL)           // если очередь пуста", "        *begin = *end = node;     // begin=end=новый", "    else {", "        (*end)->next = node;      // привязываем к концу", "        *end = node;              // обновляем конец", "    }", "}", "", "int qpop(Queue** begin, Queue** end) {", "    if (*begin == NULL) return -1;", "    Queue* temp = *begin;", "    int val = temp->info;", "    *begin = (*begin)->next;       // сдвигаем начало", "    if (*begin == NULL) *end = NULL;", "    delete temp;", "    return val;", "}", "", "int main() {", "    Queue *begin=NULL, *end=NULL;", "    qpush(&begin, &end, 10);", "    qpush(&begin, &end, 20);", "    qpush(&begin, &end, 30);", "    cout << qpop(&begin, &end);    // 10", "    return 0;", "}"], "theory": [{"title": "Что такое очередь?", "content": "<p><span class=\"key\">Очередь (Queue)</span> — FIFO (First In — First Out). Как в магазине: кто первый пришёл — первый уходит.</p><p><strong>Операции:</strong></p><ul><li><strong>Push</strong> — в КОНЕЦ</li><li><strong>Pop</strong> — из НАЧАЛА</li></ul>"}, {"title": "Устройство", "content": "<p>Два указателя: <strong>begin</strong> (начало) и <strong>end</strong> (конец).</p><div class=\"highlight\">Добавляем в КОНЕЦ (end), удаляем из НАЧАЛА (begin). Только next, нет prev!</div>"}], "codeExplanation": [{"icon": "📦", "text": "<strong>struct Queue:</strong> info + next. Только next — однонаправленная!"}, {"icon": "➕", "text": "<strong>qpush:</strong> если пусто → begin=end=node. Иначе: end->next=node, end=node."}, {"icon": "➖", "text": "<strong>qpop:</strong> temp=begin, val=temp->info, begin=begin->next, delete temp."}, {"icon": "⚠️", "text": "<strong>Queue** begin:</strong> указатель на указатель — чтобы менять сам begin/end."}], "execution": [{"line": 32, "desc": "Queue *begin=NULL, *end=NULL. Очередь пуста.", "state": {"type": "queue", "items": []}}, {"line": 33, "desc": "qpush(&begin, &end, 10). Вызов.", "state": {"type": "queue", "items": []}}, {"line": 13, "desc": "*begin == NULL? ДА → begin = end = node(10)", "state": {"type": "queue", "items": ["10"]}}, {"line": 34, "desc": "qpush(&begin, &end, 20).", "state": {"type": "queue", "items": ["10"]}}, {"line": 16, "desc": "end->next = node(20), end = node(20). Очередь: 10→20", "state": {"type": "queue", "items": ["10", "20"]}}, {"line": 35, "desc": "qpush(&begin, &end, 30). 20→30. Очередь: 10→20→30", "state": {"type": "queue", "items": ["10", "20", "30"]}}, {"line": 36, "desc": "qpop(&begin, &end). *begin = 10 ≠ NULL.", "state": {"type": "queue", "items": ["10", "20", "30"]}}, {"line": 24, "desc": "temp=begin(10). val=10. begin=begin->next(20). delete temp.", "state": {"type": "queue", "items": ["20", "30"]}}, {"line": 36, "desc": "cout << qpop(...) → выводит 10. Удалили первый элемент!", "state": {"type": "queue", "items": ["20", "30"]}}], "visualization": "queue"}, "deque": {"code": ["#include <iostream>", "using namespace std;", "", "struct dqueue {           // двунаправленная очередь", "    int info;", "    dqueue* next;         // на следующий", "    dqueue* prev;         // на предыдущий!", "};", "", "void pushfront(dqueue** b, dqueue** e, int val) {", "    dqueue* node = new dqueue;", "    node->info = val;", "    node->next = *b;", "    node->prev = NULL;", "    if (*b == NULL) *b = *e = node;", "    else { (*b)->prev = node; *b = node; }", "}", "", "void pushback(dqueue** b, dqueue** e, int val) {", "    dqueue* node = new dqueue;", "    node->info = val;", "    node->prev = *e;", "    node->next = NULL;", "    if (*e == NULL) *b = *e = node;", "    else { (*e)->next = node; *e = node; }", "}", "", "int popfront(dqueue** b, dqueue** e) {", "    if (*b == NULL) return -1;", "    dqueue* temp = *b;", "    int val = temp->info;", "    *b = (*b)->next;", "    if (*b == NULL) *e = NULL;", "    else (*b)->prev = NULL;", "    delete temp; return val;", "}", "", "int main() {", "    dqueue *b=NULL, *e=NULL;", "    pushfront(&b, &e, 10);", "    pushback(&b, &e, 20);", "    pushfront(&b, &e, 5);", "    cout << popfront(&b, &e);   // 5", "    return 0;", "}"], "theory": [{"title": "Что такое Deque?", "content": "<p><span class=\"key\">Deque (Double-Ended Queue)</span> — можно добавлять и удалять <strong>с обоих концов</strong>.</p><p><strong>Операции:</strong> push_front, push_back, pop_front, pop_back</p>"}, {"title": "Отличие от очереди", "content": "<p>У каждого узла <strong>ДВА</strong> указателя: next (→) и prev (←).</p><div class=\"highlight\">В очереди — только next. В deque — next И prev. Можно двигаться в обе стороны!</div>"}], "codeExplanation": [{"icon": "📦", "text": "<strong>struct dqueue:</strong> info + next (→) + prev (←). Два указателя — ключевое отличие!"}, {"icon": "➕", "text": "<strong>pushfront:</strong> node->next = *b, node->prev = NULL. (*b)->prev = node, *b = node."}, {"icon": "➕", "text": "<strong>pushback:</strong> node->prev = *e, node->next = NULL. (*e)->next = node, *e = node."}, {"icon": "➖", "text": "<strong>popfront:</strong> temp = *b, *b = (*b)->next. (*b)->prev = NULL. delete temp."}], "execution": [{"line": 36, "desc": "dqueue *b=NULL, *e=NULL. Deque пуст.", "state": {"type": "deque", "items": []}}, {"line": 37, "desc": "pushfront(&b, &e, 10). b=NULL → b=e=node(10)", "state": {"type": "deque", "items": ["10"]}}, {"line": 38, "desc": "pushback(&b, &e, 20). e->next=node(20). 10↔20", "state": {"type": "deque", "items": ["10", "20"]}}, {"line": 39, "desc": "pushfront(&b, &e, 5). 5↔10↔20", "state": {"type": "deque", "items": ["5", "10", "20"]}}, {"line": 40, "desc": "popfront(&b, &e). temp=b(5), b=b->next(10), b->prev=NULL. delete 5.", "state": {"type": "deque", "items": ["10", "20"]}}, {"line": 40, "desc": "cout << popfront(...) → выводит 5. Deque: 10↔20", "state": {"type": "deque", "items": ["10", "20"]}}], "visualization": "deque"}, "rpn": {"code": ["#include <iostream>", "using namespace std;", "", "// Приоритет оператора", "int priority(char op) {", "    switch (op) {", "        case '(': return 0;", "        case '+': case '-': return 1;", "        case '*': case '/': return 2;", "        default: return -1;", "    }", "}", "", "bool isOperand(char c) {", "    return (c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9');", "}", "", "// Инфикс → Постфикс (ОПЗ)", "void infixToPostfix(char* expr, char* res) {", "    Stack* st = NULL; int ri = 0;", "    for (int i = 0; expr[i] != '\\0'; i++) {", "        char c = expr[i];", "        if (isOperand(c)) res[ri++] = c;", "        else if (c == '(') st = push(st, (int)c);", "        else if (c == ')') {", "            while (st && st->info != '(')", "                { int v; st = pop(st, v); res[ri++] = (char)v; }", "            int d; st = pop(st, d);", "        } else {", "            while (st && priority((char)st->info) >= priority(c))", "                { int v; st = pop(st, v); res[ri++] = (char)v; }", "            st = push(st, (int)c);", "        }", "    }", "    while (st) { int v; st = pop(st, v); res[ri++] = (char)v; }", "    res[ri] = '\\0';", "}", "", "// Вычисление ОПЗ", "int evaluatePostfix(char* expr) {", "    Stack* st = NULL;", "    for (int i = 0; expr[i] != '\\0'; i++) {", "        char c = expr[i];", "        if (c>='0'&&c<='9') st = push(st, c-'0');", "        else {", "            int v1, v2;", "            st = pop(st, v2);          // ПРАВЫЙ операнд", "            st = pop(st, v1);          // ЛЕВЫЙ операнд", "            switch(c) {", "                case '+': st = push(st, v1+v2); break;", "                case '-': st = push(st, v1-v2); break;", "                case '*': st = push(st, v1*v2); break;", "                case '/': st = push(st, v1/v2); break;", "            }", "        }", "    }", "    int r; st = pop(st, r); return r;", "}", "", "int main() {", "    char expr[] = \"a+b*c\";", "    char postfix[100];", "    infixToPostfix(expr, postfix);", "    cout << \"ОПЗ: \" << postfix << endl;", "    return 0;", "}"], "theory": [{"title": "Что такое ОПЗ?", "content": "<p><span class=\"key\">ОПЗ</span> — операторы ПОСЛЕ операндов.</p><p><strong>Инфикс:</strong> 3+5*(2-4)</p><p><strong>Постфикс (ОПЗ):</strong> 3 5 2 4 - * +</p><p>Не требует скобок! Легко вычисляется через стек.</p>"}, {"title": "Алгоритм преобразования", "content": "<p><strong>Правила:</strong></p><ul><li>Операнды → сразу в результат</li><li>( → в стек</li><li>) → выталкиваем до (</li><li>Оператор → пока на стеке приоритет ≥, выталкиваем. Затем кладём</li></ul><div class=\"highlight\"><strong>🧠 Приоритеты:</strong> ( = 0, + - = 1, * / = 2</div>"}, {"title": "Вычисление ОПЗ", "content": "<p>Идём слева направо:</p><ul><li>Цифра → в стек</li><li>Оператор → 2×pop → операция → push</li></ul><div class=\"tip\"><strong>💡 Порядок:</strong> Первый pop = ПРАВЫЙ (val2), второй = ЛЕВЫЙ (val1). Важно для - и /.</div>"}], "codeExplanation": [{"icon": "📊", "text": "<strong>priority:</strong> ( = 0, + - = 1, * / = 2. Это основа всего алгоритма!"}, {"icon": "✅", "text": "<strong>isOperand:</strong> буква или цифра → сразу в выходную строку."}, {"icon": "🔄", "text": "<strong>infixToPostfix:</strong> ( в стек, ) выталкивает до (. Оператор выталкивает высшие по приоритету."}, {"icon": "🧮", "text": "<strong>evaluatePostfix:</strong> цифра → push, оператор → pop pop → вычислить → push."}, {"icon": "⚠️", "text": "<strong>Важно:</strong> pop v2 (правый) потом pop v1 (левый). Для 5-3: v2=3, v1=5 → 5-3."}], "execution": [{"line": 50, "desc": "char expr[] = \"a+b*c\". Преобразуем в ОПЗ.", "state": {"type": "rpn", "expr": "a+b*c", "result": "", "stack": []}}, {"line": 22, "desc": "Начинаем infixToPostfix. Стек пуст.", "state": {"type": "rpn", "expr": "a+b*c", "result": "", "stack": []}}, {"line": 23, "desc": "c='a': isOperand? ДА → res[0]='a'", "state": {"type": "rpn", "expr": "a+b*c", "result": "a", "stack": []}}, {"line": 23, "desc": "c='+': оператор. Стек пуст → push '+'", "state": {"type": "rpn", "expr": "a+b*c", "result": "a", "stack": ["+"]}}, {"line": 23, "desc": "c='b': isOperand? ДА → res[1]='b'", "state": {"type": "rpn", "expr": "a+b*c", "result": "ab", "stack": ["+"]}}, {"line": 23, "desc": "c='*': оператор. priority('*')=2 > priority('+')=1 → не выталкиваем, push '*'", "state": {"type": "rpn", "expr": "a+b*c", "result": "ab", "stack": ["+", "*"]}}, {"line": 23, "desc": "c='c': isOperand? ДА → res[2]='c'", "state": {"type": "rpn", "expr": "a+b*c", "result": "abc", "stack": ["+", "*"]}}, {"line": 33, "desc": "Выражение кончилось. Выталкиваем стек: '*' → '+'", "state": {"type": "rpn", "expr": "a+b*c", "result": "abc*+", "stack": []}}, {"line": 34, "desc": "Итог: a+b*c → abc*+. Теперь вычислим 3+5*2", "state": {"type": "rpn", "expr": "3+5*2", "result": "352*+", "stack": []}}, {"line": 38, "desc": "Вычисляем 352*+. c='3' → push(3). Стек: [3]", "state": {"type": "rpncalc", "stack": [3], "action": "push 3"}}, {"line": 38, "desc": "c='5' → push(5). Стек: [3,5]", "state": {"type": "rpncalc", "stack": [3, 5], "action": "push 5"}}, {"line": 38, "desc": "c='2' → push(2). Стек: [3,5,2]", "state": {"type": "rpncalc", "stack": [3, 5, 2], "action": "push 2"}}, {"line": 41, "desc": "c='*': pop v2=2, pop v1=5. 5*2=10. push(10). Стек: [3,10]", "state": {"type": "rpncalc", "stack": [3, 10], "action": "5*2=10"}}, {"line": 41, "desc": "c='+': pop v2=10, pop v1=3. 3+10=13. push(13). Стек: [13]", "state": {"type": "rpncalc", "stack": [13], "action": "3+10=13"}}, {"line": 46, "desc": "Результат: 13! В стеке один элемент — всё верно.", "state": {"type": "rpncalc", "stack": [13], "action": "result=13", "done": true}}], "visualization": "rpn"}};
+
+// ── Render Engine ──────────────────────────────────────────
+let currentTopic = null, currentTab = "theory", execStep = 0;
+const execTimers = {};
+
+document.addEventListener("DOMContentLoaded", () => {
+  const g = document.getElementById("menuGrid");
+  for (const [id, m] of Object.entries(topicsMeta)) {
+    const c = document.createElement("div");
+    c.className = "menu-card";
+    c.onclick = () => openTopic(id);
+    c.innerHTML = `<div class="icon">${m.icon}</div><h3>${m.title}</h3><p>${m.shortDesc}</p><div class="badge">${m.badge}</div>`;
+    g.appendChild(c);
+  }
+});
+
+function showMenu() {
+  document.getElementById("mainMenu").style.display = "block";
+  document.getElementById("topicView").style.display = "none";
+  document.getElementById("floatBack").style.display = "none";
+  document.getElementById("mainTitle").textContent = "📚 Изучение программирования";
+  window.scrollTo(0, 0);
+}
+
+function openTopic(id) {
+  currentTopic = id; currentTab = "theory"; execStep = 0;
+  document.getElementById("mainMenu").style.display = "none";
+  document.getElementById("topicView").style.display = "block";
+  document.getElementById("floatBack").style.display = "block";
+  document.getElementById("mainTitle").textContent = topicsMeta[id].icon + " " + topicsMeta[id].title;
+  renderTheory(); renderCode(); renderExecution(); renderVisualization();
+  switchTab("theory");
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  document.querySelectorAll(".content-section").forEach(s => s.classList.toggle("active", s.id === tab + "Section"));
+}
+
+// ── Theory ──────────────────────────────────────────────────
+function renderTheory() {
+  const d = topicsData[currentTopic];
+  if (!d) return;
+  document.getElementById("theorySection").innerHTML = d.theory.map((b, i) =>
+    `<div class="theory-block"><h3><span class="num">${i+1}</span>${b.title}</h3>${b.content}</div>`
+  ).join("");
+}
+
+// ── Code ────────────────────────────────────────────────────
+function renderCode() {
+  const d = topicsData[currentTopic];
+  if (!d) return;
+  let html = `<div class="code-block"><div class="code-header"><span>Полный код на C++</span><span class="lang">C++</span></div><pre>`;
+  html += d.code.map((line, i) => `<span class="cline" id="cl-${i}">${escHtml(line)}</span>`).join("\n");
+  html += "</pre></div>";
+  if (d.codeExplanation) {
+    html += d.codeExplanation.map(e =>
+      `<div class="callout info"><div class="callout-icon">${e.icon}</div><div class="callout-text">${e.text}</div></div>`
+    ).join("");
+  }
+  document.getElementById("codeSection").innerHTML = html;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ── Execution ───────────────────────────────────────────────
+let execPlaying = false, execPlayTimer = null;
+
+function renderExecution() {
+  const d = topicsData[currentTopic];
+  if (!d) return;
+  document.getElementById("executionSection").innerHTML =
+    `<div class="execution-view">
+      <div class="step-controls">
+        <button id="exPrev" onclick="exPrev()" disabled>← Назад</button>
+        <button id="exNext" class="primary" onclick="exNext()">→ Далее</button>
+        <button id="exPlay" onclick="exToggle()">▶ Играть</button>
+        <button id="exReset" onclick="exReset()">↺ Сброс</button>
+      </div>
+      <div class="step-info" id="exInfo"><span class="step-num">Шаг 0 из ${d.execution.length}</span><span class="step-desc">Нажмите "Далее"</span></div>
+      <div class="code-block"><div class="code-header"><span>Пошаговое выполнение</span></div><pre id="exCode"></pre></div>
+      <div class="state-visual" id="exState"><div style="color:#666;text-align:center;padding:16px">Нажмите "Далее"</div></div>
+    </div>`;
+  exReset();
+}
+
+function exUpdate() {
+  const d = topicsData[currentTopic];
+  if (!d) return;
+  const s = d.execution[execStep];
+  
+  // update info
+  document.getElementById("exInfo").innerHTML =
+    `<span class="step-num">Шаг ${execStep+1} из ${d.execution.length}</span><span class="step-desc">${s.desc}</span>`;
+  
+  // highlight code
+  const pre = document.getElementById("exCode");
+  pre.innerHTML = d.code.map((line, i) =>
+    `<span class="cline${i===s.line?" active":""}">${escHtml(line)}</span>`
+  ).join("\n");
+  pre.scrollTop = Math.max(0, (s.line-5) * 22);
+  
+  document.getElementById("exPrev").disabled = execStep === 0;
+  document.getElementById("exNext").disabled = execStep === d.execution.length-1;
+  renderExState(s.state);
+}
+
+function renderExState(st) {
+  const div = document.getElementById("exState");
+  if (!st) return;
+  let h = "";
+  
+  if (st.type === "call" || st.type === "check" || st.type === "return" || st.type === "done") {
+    if (st.stack && st.stack.length) {
+      h += `<div style="font-size:11px;color:#888;margin-bottom:4px">Стек вызовов:</div>`;
+      h += st.stack.map((c, i) =>
+        `<div style="font-family:monospace;font-size:12px;padding:2px 8px;background:${i===st.stack.length-1?"#7c9dff22":"#1a1a2e"};border-radius:4px;margin:1px 0">${i===st.stack.length-1?"▶ ":"&nbsp;&nbsp;"}${c}</div>`
+      ).join("");
+    }
+    if (st.params) h += `<div style="margin-top:4px;font-family:monospace;font-size:13px;color:#7c9dff">Вызов: rec(${st.params})</div>`;
+    if (st.n !== undefined) h += `<div style="font-family:monospace;font-size:13px">n = ${st.n} ${st.n===0?"= 0 ← БАЗОВЫЙ СЛУЧАЙ!":"≠ 0"}</div>`;
+    if (st.value !== undefined) h += `<div style="color:#50fa7b;font-weight:600;font-size:14px;margin-top:4px">✔ Возврат: ${st.value}</div>`;
+    if (st.result !== undefined) h += `<div style="color:#50fa7b;font-weight:600;font-size:14px;margin-top:4px">✔ Результат: ${st.result}</div>`;
+  }
+  
+  else if ((st.type==="array"||st.type==="qsort") && st.arr) {
+    const max = Math.max(...st.arr);
+    h += `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:end">`;
+    st.arr.forEach((v, idx) => {
+      let bg = "#2a2a4a", bd = "#3a3a5a", extra = "";
+      if (st.swap && (idx===st.i||idx===st.min)) { bg = "#ff6b9d22"; bd = "#ff6b9d"; extra="⚠️ swap"; }
+      else if (st.i===idx) { bg = "#7c9dff22"; bd = "#7c9dff"; extra="i"; }
+      else if (st.j===idx) { bg = "#ffb86b22"; bd = "#ffb86b"; extra="j"; }
+      else if (st.min===idx) { bg = "#50fa7b22"; bd = "#50fa7b"; extra="min"; }
+      if (st.done) { bg = "#4ade8022"; bd = "#4ade80"; extra="✓"; }
+      h += `<div style="background:${bg};border:1px solid ${bd};border-radius:6px;padding:8px 12px;text-align:center;min-width:32px;font-family:monospace;font-size:14px;transition:.3s">${v}<div style="font-size:9px;color:#888;margin-top:2px">${extra}</div></div>`;
+    });
+    h += `</div>`;
+    if (st.mid !== undefined) h += `<div style="margin-top:6px;font-size:12px;color:#ffb86b">pivot=${st.mid}</div>`;
+    if (st.done) h += `<div style="color:#4ade80;font-weight:700;font-size:15px;margin-top:6px">✔ Массив отсортирован!</div>`;
+  }
+  
+  else if (st.type==="stack" && st.items) {
+    if (st.items.length) {
+      h += `<div style="font-size:11px;color:#888;margin-bottom:4px">top →</div><div class="stack-vis">`;
+      [...st.items].reverse().forEach((item, idx) => {
+        h += `<div class="stack-item${idx===0?" top":""}">${item}</div>`;
+      });
+      h += `</div>`;
+      if (st.action) h += `<div style="margin-top:4px;color:#ffb86b;font-size:12px">${st.action}</div>`;
+    } else {
+      h += `<div style="color:#666;text-align:center;padding:16px">Стек пуст (top = NULL)</div>`;
+    }
+  }
+  
+  else if ((st.type==="queue"||st.type==="deque") && st.items) {
+    if (st.items.length) {
+      const qcls = st.type==="deque" ? "deque-vis" : "queue-vis";
+      h += `<div class="${qcls}">`;
+      st.items.forEach((item, idx) => {
+        h += `<div class="${st.type==="deque"?"deque-item":"queue-item"}">${item}</div>`;
+        if (idx < st.items.length-1) h += `<span style="color:#555;font-size:16px">${st.type==="deque"?"↔":"→"}</span>`;
+      });
+      h += `</div>`;
+    } else {
+      h += `<div style="color:#666;text-align:center;padding:16px">${st.type==="deque"?"Deque":"Очередь"} пуста</div>`;
+    }
+  }
+  
+  else if (st.type==="tree" && st.items) {
+    if (st.items.length) {
+      h += `<div class="tree-vis"><div class="tree-level">`;
+      st.items.forEach((v, i) => {
+        h += `<div class="tree-node${i===0?" root":""}">${v}</div>`;
+      });
+      h += `</div></div>`;
+      if (st.order) h += `<div style="margin-top:6px;color:#50fa7b;font-family:monospace;font-size:14px">Обход: ${st.order}</div>`;
+    } else {
+      h += `<div style="color:#666;text-align:center;padding:16px">Дерево пусто (root = NULL)</div>`;
+    }
+  }
+  
+  else if (st.type==="rpn") {
+    h += `<div style="font-family:monospace;font-size:13px">Выражение: ${st.expr}</div>`;
+    h += `<div style="font-family:monospace;font-size:13px;color:#50fa7b">Результат: "${st.result}"</div>`;
+    if (st.stack && st.stack.length) {
+      h += `<div style="margin-top:4px;font-size:12px">Стек: <span style="color:#7c9dff">[ ${st.stack.join(" | ")} ]</span></div>`;
+    }
+  }
+  
+  else if (st.type==="rpncalc") {
+    if (st.stack && st.stack.length) {
+      h += `<div style="font-family:monospace;font-size:13px">Стек: [ <span style="color:#7c9dff">${st.stack.join('</span>, <span style="color:#7c9dff">')}</span> ]</div>`;
+    }
+    if (st.action) h += `<div style="margin-top:4px;color:#ffb86b;font-size:12px">${st.action}</div>`;
+    if (st.done) h += `<div style="margin-top:6px;color:#50fa7b;font-weight:700;font-size:16px">✔ РЕЗУЛЬТАТ: ${st.stack?.[0]||"?"}</div>`;
+  }
+  
+  div.innerHTML = h || '<div style="color:#666;text-align:center">Нет данных</div>';
+}
+
+function exNext() {
+  const d = topicsData[currentTopic];
+  if (!d || execStep >= d.execution.length-1) return;
+  execStep++; exUpdate();
+}
+
+function exPrev() {
+  if (execStep <= 0) return;
+  execStep--; exUpdate();
+}
+
+function exReset() {
+  execStep = 0; execPlaying = false;
+  if (execPlayTimer) { clearInterval(execPlayTimer); execPlayTimer = null; }
+  const d = topicsData[currentTopic];
+  if (d && d.execution) {
+    exUpdate();
+    const pb = document.getElementById("exPlay");
+    if (pb) pb.textContent = "▶ Играть";
+  }
+}
+
+function exToggle() {
+  const d = topicsData[currentTopic];
+  if (!d) return;
+  const pb = document.getElementById("exPlay");
+  if (execPlaying) {
+    execPlaying = false; clearInterval(execPlayTimer); execPlayTimer = null;
+    if (pb) pb.textContent = "▶ Играть";
+  } else {
+    execPlaying = true;
+    if (pb) pb.textContent = "⏸ Пауза";
+    execPlayTimer = setInterval(() => {
+      if (execStep < d.execution.length-1) { execStep++; exUpdate(); }
+      else { execPlaying = false; clearInterval(execPlayTimer); execPlayTimer = null; if (pb) pb.textContent = "▶ Играть"; }
+    }, 1200);
+  }
+}
+
+// ── Visualization ──────────────────────────────────────────
+function renderVisualization() {
+  const t = currentTopic;
+  const sec = document.getElementById("visualizationSection");
+  const titles = {recursion:"🔄 Рекурсия — стек вызовов",selectionSort:"🔢 Сортировка выбором — нажмите ▶",quickSort:"⚡ Быстрая сортировка — нажмите ▶",stack:"📚 Стек — добавляйте элементы",tree:"🌳 Бинарное дерево — добавляйте узлы",queue:"📋 Очередь — добавляйте элементы",deque:"↔️ Deque — добавляйте с обеих сторон",rpn:"🧮 ОПЗ — введите выражение"};
+  sec.innerHTML = `<div class="vis-container"><h3>${titles[t]||"Визуализация"}</h3></div>`;
+  const c = sec.querySelector(".vis-container");
+  switch(t) {
+    case "recursion": visRecursion(c); break;
+    case "selectionSort": visSelSort(c); break;
+    case "quickSort": visQuickSort(c); break;
+    case "stack": visStack(c); break;
+    case "tree": visTree(c); break;
+    case "queue": visQueue(c); break;
+    case "deque": visDeque(c); break;
+    case "rpn": visRpn(c); break;
+  }
+}
+
+// ── Recursion vis ────────────────────────────────────────────
+function visRecursion(c) {
+  c.innerHTML += `<div class="vis-controls">
+    <button onclick="visRecAdd()">➕ Вызов rec()</button>
+    <button onclick="visRecRet()" id="vRecRet" disabled>⏎ Вернуть</button>
+    <button onclick="visRecReset()">↺ Сброс</button>
+  </div>
+  <div class="vis-canvas" id="vRecCan"><div style="color:#666;text-align:center;padding:20px">Нажмите "Вызов rec()"</div></div>`;
+  window._recStack = [];
+}
+function visRecAdd() {
+  const calls = ["rec(x=2, n=3)","rec(x=2, n=2)","rec(x=2, n=1)","rec(x=2, n=0)"];
+  if (!window._recStack) window._recStack = [];
+  if (window._recStack.length < 4) {
+    window._recStack.push(calls[window._recStack.length]);
+    visRecRender();
+  }
+}
+function visRecRet() {
+  if (!window._recStack || !window._recStack.length) return;
+  window._recStack.pop();
+  visRecRender();
+}
+function visRecReset() { window._recStack = []; visRecRender(); }
+function visRecRender() {
+  const c = document.getElementById("vRecCan"); if (!c) return;
+  const s = window._recStack || [];
+  const ret = document.getElementById("vRecRet");
+  if (ret) ret.disabled = s.length === 0;
+  if (!s.length) { c.innerHTML = '<div style="color:#666;text-align:center;padding:24px">Стек вызовов пуст. Добавьте вызов.</div>'; return; }
+  const results = ["0.4167","0.4","0.5","0"];
+  c.innerHTML = `<div style="width:100%">${s.map((call, i) => {
+    const isTop = i === s.length-1;
+    return `<div style="background:${isTop?"#7c9dff22":"#1a1a2e"};border:1px solid ${isTop?"#7c9dff":"#3a3a5a"};border-radius:6px;padding:8px 14px;margin:2px 0;font-family:monospace;font-size:13px;text-align:center;transition:.3s">
+      ${isTop?"▶ ":"&nbsp;&nbsp;"}${call}
+      <span style="color:${isTop?"#ffb86b":"#666"};font-size:11px;margin-left:8px">${isTop?"⬆ выполняется":`→ ${results[i]}`}</span>
+    </div>`;
+  }).join("")}</div>
+  <div style="margin-top:8px;font-size:11px;color:#888">↑ вершина стека — текущий вызов</div>`;
+}
+
+// ── Sorting vis ──────────────────────────────────────────────
+let __sort = {arr:[5,3,8,1,9],i:0,j:1,m:0,p:"find",done:false,step:0};
+function visSelSort(c) {
+  __sort = {arr:[5,3,8,1,9],i:0,j:1,m:0,p:"find",done:false,step:0};
+  c.innerHTML += `<div class="vis-controls">
+    <button onclick="visSortPlay()">▶ Запустить</button>
+    <button onclick="visSortStep()">⏭ Шаг</button>
+    <button onclick="visSortReset()">↺ Сброс</button>
+  </div>
+  <div class="vis-canvas" id="vSortCan"></div>`;
+  visSortRender();
+}
+function visSortStep() {
+  const s = __sort; if (s.done) return;
+  if (s.p === "find") {
+    if (s.j < 5) { if (s.arr[s.j] < s.arr[s.m]) s.m = s.j; s.j++; }
+    else s.p = "swap";
+  } else {
+    if (s.m !== s.i) { let t = s.arr[s.i]; s.arr[s.i] = s.arr[s.m]; s.arr[s.m] = t; }
+    s.i++; s.j = s.i+1; s.m = s.i; s.p = "find";
+    if (s.i >= 4) s.done = true;
+  }
+  s.step++; visSortRender();
+}
+function visSortPlay() {
+  if (window._sTimer) { clearInterval(window._sTimer); window._sTimer = null; }
+  window._sTimer = setInterval(() => { visSortStep(); if (__sort.done) { clearInterval(window._sTimer); window._sTimer = null; } }, 700);
+}
+function visSortReset() {
+  if (window._sTimer) { clearInterval(window._sTimer); window._sTimer = null; }
+  __sort = {arr:[5,3,8,1,9],i:0,j:1,m:0,p:"find",done:false,step:0}; visSortRender();
+}
+function visSortRender() {
+  const c = document.getElementById("vSortCan"); if (!c) return;
+  const s = __sort; const max = Math.max(...s.arr);
+  let h = `<div style="display:flex;gap:5px;height:160px;align-items:flex-end;justify-content:center">`;
+  s.arr.forEach((v, idx) => {
+    let bg = "#7c9dff", lb = "";
+    if (idx < s.i) { bg = "#4ade80"; lb = "✓"; }
+    if (s.p === "find" && idx === s.m) { bg = "#50fa7b"; lb = "min"; }
+    if (idx === s.i) { bg = "#7c9dff"; lb = `i=${s.i}`; }
+    if (idx === s.j-1 && s.p==="find") { bg = "#ffb86b"; lb = "j"; }
+    h += `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+      <div style="height:${(v/max)*140}px;width:38px;background:${bg};border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;transition:.3s">${v}</div>
+      <span style="font-size:10px;color:#888">${lb}</span>
+    </div>`;
+  });
+  h += `</div>`;
+  h += `<div style="font-size:11px;color:#888;margin-top:4px;text-align:center">Шаг ${s.step}${s.done?" — ГОТОВО!":""}</div>`;
+  c.innerHTML = h;
+}
+
+// ── QuickSort vis ────────────────────────────────────────────
+let __qs = {arr:[5,3,8,1,9],l:0,r:4,i:-1,j:-1,m:-1,st:0,done:false};
+function visQuickSort(c) {
+  __qs = {arr:[5,3,8,1,9],l:0,r:4,i:-1,j:-1,m:-1,st:0,done:false};
+  c.innerHTML += `<div class="vis-controls">
+    <button onclick="visQsPlay()">▶ Запустить</button>
+    <button onclick="visQsStep()">⏭ Шаг</button>
+    <button onclick="visQsReset()">↺ Сброс</button>
+  </div>
+  <div class="vis-canvas" id="vQsCan"></div>`;
+  visQsRender();
+}
+function visQsStep() {
+  const s = __qs; if (s.done) return;
+  if (s.m === -1) { s.m = s.arr[Math.floor((s.l+s.r)/2)]; s.i = s.l; s.j = s.r; }
+  else if (s.i <= s.j) {
+    if (s.i <= s.r && s.arr[s.i] < s.m) s.i++;
+    else if (s.j >= s.l && s.arr[s.j] > s.m) s.j--;
+    else if (s.i <= s.j) {
+      let t = s.arr[s.i]; s.arr[s.i] = s.arr[s.j]; s.arr[s.j] = t;
+      s.i++; s.j--;
+    }
+  } else s.done = true;
+  s.st++; visQsRender();
+}
+function visQsPlay() {
+  if (window._qTimer) { clearInterval(window._qTimer); }
+  window._qTimer = setInterval(() => { visQsStep(); if (__qs.done) { clearInterval(window._qTimer); window._qTimer = null; } }, 800);
+}
+function visQsReset() {
+  if (window._qTimer) { clearInterval(window._qTimer); window._qTimer = null; }
+  __qs = {arr:[5,3,8,1,9],l:0,r:4,i:-1,j:-1,m:-1,st:0,done:false}; visQsRender();
+}
+function visQsRender() {
+  const c = document.getElementById("vQsCan"); if (!c) return;
+  const s = __qs; const max = Math.max(...s.arr);
+  let h = `<div style="display:flex;gap:5px;height:160px;align-items:flex-end;justify-content:center">`;
+  s.arr.forEach((v, idx) => {
+    let bg = "#7c9dff", lb = "", bd = "";
+    if (s.m !== -1 && v === s.m && idx >= s.l && idx <= s.r) { bg = "#ffb86b"; lb = "pivot"; }
+    if (idx === s.i && s.i >= 0) { bd = "border:2px solid #7c9dff"; lb = "i→"; }
+    if (idx === s.j && s.j >= 0) { bd = "border:2px solid #ff6b9d"; lb = "←j"; }
+    if (idx < s.l || idx > s.r && s.l <= s.r) { bg = "#4ade80"; lb = "✓"; }
+    if (s.done) { bg = "#4ade80"; lb = "✓"; }
+    h += `<div style="height:${(v/max)*140}px;width:38px;background:${bg};border-radius:4px 4px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;transition:.3s;${bd}">${v}<span style="font-size:9px;margin-top:2px">${lb}</span></div>`;
+  });
+  h += `</div>`;
+  if (s.m !== -1) h += `<div style="font-size:11px;color:#ffb86b;margin-top:4px;text-align:center">pivot=${s.m} &nbsp;|&nbsp; i=${s.i} &nbsp;|&nbsp; j=${s.j}</div>`;
+  h += `<div style="font-size:11px;color:#888;margin-top:2px;text-align:center">Шаг ${s.st}${s.done?" — ГОТОВО! ✔":""}</div>`;
+  c.innerHTML = h;
+}
+
+// ── Stack vis ────────────────────────────────────────────────
+let __stk = [];
+function visStack(c) {
+  __stk = [];
+  c.innerHTML += `<div class="vis-controls">
+    <input type="text" id="vStkIn" value="A" style="width:60px" maxlength="1">
+    <button onclick="visStkPush()" class="primary">➕ Push</button>
+    <button onclick="visStkPop()">➖ Pop</button>
+    <button onclick="visStkReset()">↺ Сброс</button>
+  </div>
+  <div class="vis-canvas" id="vStkCan"><div style="color:#666;padding:24px">Стек пуст (top = NULL)</div></div>`;
+}
+function visStkPush() {
+  const v = document.getElementById("vStkIn");
+  const val = v.value || String.fromCharCode(65+(__stk.length%26));
+  __stk.push(val[0].toUpperCase());
+  v.value = String.fromCharCode(65+(__stk.length)%26);
+  visStkRender();
+}
+function visStkPop() { if (__stk.length) __stk.pop(); visStkRender(); }
+function visStkReset() { __stk = []; visStkRender(); }
+function visStkRender() {
+  const c = document.getElementById("vStkCan"); if (!c) return;
+  if (!__stk.length) { c.innerHTML = '<div style="color:#666;text-align:center;padding:24px">Стек пуст (top = NULL)</div>'; return; }
+  c.innerHTML = `<div style="font-size:11px;color:#7c9dff;font-family:monospace">top →</div>
+    <div class="stack-vis">${[...__stk].reverse().map((item,i) =>
+      `<div class="stack-item${i===0?" top":""}">${item}</div>`
+    ).join("")}</div>
+    <div style="font-size:10px;color:#888;margin-top:2px">⬇ дно</div>`;
+}
+
+// ── Tree vis ────────────────────────────────────────────────
+let __tr = [];
+function visTree(c) {
+  __tr = [];
+  c.innerHTML += `<div class="vis-controls">
+    <input type="number" id="vTrIn" value="5" style="width:70px">
+    <button onclick="visTrAdd()" class="primary">➕ Добавить</button>
+    <button onclick="visTrReset()">↺ Сброс</button>
+  </div>
+  <div class="vis-canvas" id="vTrCan"><div style="color:#666;padding:24px">Дерево пусто (root = NULL)</div></div>
+  <div id="vTrOrder" style="text-align:center;font-size:12px;color:#888;margin-top:4px"></div>`;
+}
+function visTrAdd() {
+  const v = +document.getElementById("vTrIn").value;
+  if (!isNaN(v)) __tr.push(v);
+  document.getElementById("vTrIn").value = Math.floor(Math.random()*20)+1;
+  visTrRender();
+}
+function visTrReset() { __tr = []; visTrRender(); }
+function visTrRender() {
+  const c = document.getElementById("vTrCan"); if (!c) return;
+  if (!__tr.length) { c.innerHTML = '<div style="color:#666;padding:24px">Дерево пусто (root = NULL)</div>'; return; }
+  // Build BST
+  class N { constructor(v) { this.v=v; this.l=null; this.r=null; } }
+  let root = null;
+  function ins(n, v) { if (!n) return new N(v); if (v < n.v) n.l = ins(n.l, v); else if (v > n.v) n.r = ins(n.r, v); return n; }
+  __tr.forEach(v => root = ins(root, v));
+  // Collect levels
+  let lvls = [];
+  function tr(n, d) { if (!n) return; if (!lvls[d]) lvls[d]=[]; lvls[d].push(n.v); tr(n.l, d+1); tr(n.r, d+1); }
+  tr(root, 0);
+  // Calculate order
+  let order = [];
+  function io(n) { if (!n) return; io(n.l); order.push(n.v); io(n.r); }
+  io(root);
+  
+  let h = `<div class="tree-vis">`;
+  lvls.forEach((lvl, idx) => {
+    h += `<div class="tree-level">${lvl.map(v => `<div class="tree-node${idx===0?" root":""}">${v}</div>`).join("")}</div>`;
+  });
+  h += `</div>`;
+  document.getElementById("vTrOrder").textContent = `Inorder (отсортировано): ${order.join(" → ")}`;
+  c.innerHTML = h;
+}
+
+// ── Queue vis ────────────────────────────────────────────────
+let __q = [];
+function visQueue(c) {
+  __q = [];
+  c.innerHTML += `<div class="vis-controls">
+    <input type="number" id="vQIn" value="10" style="width:70px">
+    <button onclick="visQPush()" class="primary">➕ В конец</button>
+    <button onclick="visQPop()">➖ Из начала</button>
+    <button onclick="visQReset()">↺ Сброс</button>
+  </div>
+  <div class="vis-canvas" id="vQCan"><div style="color:#666;padding:24px">Очередь пуста (begin=end=NULL)</div></div>`;
+}
+function visQPush() {
+  const v = +document.getElementById("vQIn").value || (__q.length+1)*10;
+  __q.push(v);
+  document.getElementById("vQIn").value = v + 10;
+  visQRender();
+}
+function visQPop() { if (__q.length) __q.shift(); visQRender(); }
+function visQReset() { __q = []; visQRender(); }
+function visQRender() {
+  const c = document.getElementById("vQCan"); if (!c) return;
+  if (!__q.length) { c.innerHTML = '<div style="color:#666;padding:24px">Очередь пуста (begin=end=NULL)</div>'; return; }
+  c.innerHTML = `<div class="queue-vis">${__q.map((item, idx) =>
+    `<div class="queue-item">${item}</div>${idx<__q.length-1?"<span class=queue-arrow>→</span>":""}`
+  ).join("")}</div>
+  <div style="font-size:10px;color:#888;margin-top:2px">begin → первый элемент | end → последний | FIFO</div>`;
+}
+
+// ── Deque vis ────────────────────────────────────────────────
+let __dq = [];
+function visDeque(c) {
+  __dq = [];
+  c.innerHTML += `<div class="vis-controls">
+    <input type="number" id="vDqIn" value="10" style="width:70px">
+    <button onclick="visDqFront()" class="primary">➕ В начало</button>
+    <button onclick="visDqBack()">➕ В конец</button>
+    <button onclick="visDqPop()">➖ Из начала</button>
+    <button onclick="visDqReset()">↺ Сброс</button>
+  </div>
+  <div class="vis-canvas" id="vDqCan"><div style="color:#666;padding:24px">Deque пуст</div></div>`;
+}
+function visDqFront() {
+  const v = +document.getElementById("vDqIn").value || 10;
+  __dq.unshift(v); document.getElementById("vDqIn").value = v+10; visDqRender();
+}
+function visDqBack() {
+  const v = +document.getElementById("vDqIn").value || 10;
+  __dq.push(v); document.getElementById("vDqIn").value = v+10; visDqRender();
+}
+function visDqPop() { if (__dq.length) __dq.shift(); visDqRender(); }
+function visDqReset() { __dq = []; visDqRender(); }
+function visDqRender() {
+  const c = document.getElementById("vDqCan"); if (!c) return;
+  if (!__dq.length) { c.innerHTML = '<div style="color:#666;padding:24px">Deque пуст (begin=end=NULL)</div>'; return; }
+  c.innerHTML = `<div class="deque-vis">${__dq.map((item, idx) =>
+    `<div class="deque-item">${item}</div>${idx<__dq.length-1?"<span style=color:#555;font-size:16px>↔</span>":""}`
+  ).join("")}</div>
+  <div style="font-size:10px;color:#888;margin-top:2px">можно добавлять/удалять с обоих концов</div>`;
+}
+
+// ── RPN vis ──────────────────────────────────────────────────
+function visRpn(c) {
+  c.innerHTML += `<div class="vis-controls">
+    <input type="text" id="vRpnIn" value="a+b*c" style="flex:1;min-width:120px">
+    <button onclick="visRpnConv()" class="primary">🔄 Преобразовать</button>
+    <button onclick="visRpnEval()">🧮 Вычислить</button>
+  </div>
+  <div class="vis-canvas" id="vRpnCan"><div style="color:#666;padding:20px">Введите выражение (a+b*c или 3+5*2)</div></div>`;
+}
+function visRpnConv() {
+  const expr = document.getElementById("vRpnIn").value;
+  if (!expr) return;
+  const pr = {"(":0,"+":1,"-":1,"*":2,"/":2};
+  const op = c => /[a-zA-Z0-9]/.test(c);
+  let res = "", st = [], steps = [];
+  for (const c of expr) {
+    if (op(c)) { res += c; steps.push({c,a:"операнд → результат",s:[...st],r:res}); }
+    else if (c === "(") { st.push(c); steps.push({c,a:"( → стек",s:[...st],r:res}); }
+    else if (c === ")") {
+      while (st.length && st[st.length-1] !== "(") res += st.pop();
+      st.pop();
+      steps.push({c,a:") → выталкиваем до (",s:[...st],r:res});
+    } else {
+      while (st.length && pr[st[st.length-1]] >= pr[c]) res += st.pop();
+      st.push(c);
+      steps.push({c,a:"оператор → выталкиваем высшие",s:[...st],r:res});
+    }
+  }
+  while (st.length) res += st.pop();
+  steps.push({c:"✓",a:"выталкиваем остатки",s:[...st],r:res});
+  
+  const can = document.getElementById("vRpnCan");
+  let h = `<div style="color:#7c9dff;font-weight:600;font-family:monospace">${expr} → <span style="color:#50fa7b">${res}</span></div>`;
+  h += `<div class="rpn-steps" style="margin-top:8px">`;
+  steps.forEach(s => {
+    h += `<div class="rpn-step"><span style="color:#7c9dff;font-weight:600;min-width:16px">${s.c}</span><span style="color:#888">${s.a}</span><span style="color:#666;font-size:11px">→ "${s.r}"</span></div>`;
+  });
+  h += `</div>`;
+  can.innerHTML = h;
+}
+function visRpnEval() {
+  const expr = document.getElementById("vRpnIn").value;
+  if (!expr) return;
+  // Convert to postfix
+  const pr = {"(":0,"+":1,"-":1,"*":2,"/":2};
+  const op = c => /[a-zA-Z0-9]/.test(c);
+  let pf = "", st = [];
+  for (const c of expr) {
+    if (op(c)) pf += c;
+    else if (c === "(") st.push(c);
+    else if (c === ")") { while (st.length && st[st.length-1] !== "(") pf += st.pop(); st.pop(); }
+    else { while (st.length && pr[st[st.length-1]] >= pr[c]) pf += st.pop(); st.push(c); }
+  }
+  while (st.length) pf += st.pop();
+  
+  // Eval
+  let vs = [], steps = [];
+  for (const c of pf) {
+    if (c >= "0" && c <= "9") { vs.push(+c); steps.push({c,a:`push ${c}`,s:[...vs]}); }
+    else {
+      const v2 = vs.pop(), v1 = vs.pop();
+      let r; switch(c) { case "+": r=v1+v2; break; case "-": r=v1-v2; break; case "*": r=v1*v2; break; case "/": r=Math.floor(v1/v2); break; }
+      vs.push(r);
+      steps.push({c,a:`${v1} ${c} ${v2} = ${r}`,s:[...vs]});
+    }
+  }
+  
+  const can = document.getElementById("vRpnCan");
+  let h = `<div style="color:#7c9dff;font-weight:600;font-family:monospace">${expr} → <span style="color:#50fa7b">${pf}</span></div>`;
+  h += `<div class="rpn-steps" style="margin-top:8px">`;
+  steps.forEach(s => {
+    h += `<div class="rpn-step"><span style="color:#7c9dff;font-weight:600;min-width:16px">${s.c}</span><span style="color:#888">${s.a}</span><span style="color:#7c9dff;font-size:11px">[ ${s.s.join(", ")} ]</span></div>`;
+  });
+  h += `</div>`;
+  h += `<div style="color:#50fa7b;font-weight:700;font-size:16px;margin-top:8px">✔ РЕЗУЛЬТАТ: ${expr} = ${vs[0]||"?"}</div>`;
+  can.innerHTML = h;
+}
+
+</script>
+</body></html>
