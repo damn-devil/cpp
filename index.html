@@ -44,8 +44,9 @@ header h1{font-size:22px;font-weight:700;background:linear-gradient(90deg,#7c9df
 .code-block pre .cline::before{counter-increment:line;content:counter(line);position:absolute;left:0;width:32px;text-align:right;color:#444;font-size:11px}
 .code-block pre .cline.active{background:#7c9dff18;border-radius:4px}
 .code-block pre .cline.active::before{color:#7c9dff;font-weight:700}
-.execution-view{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:12px;padding:18px;margin-bottom:14px}
-.execution-view .step-controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.execution-view{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:12px;margin-bottom:14px}
+.execution-view .step-controls{position:sticky;top:0;z-index:50;display:flex;gap:8px;padding:12px 18px;background:#1a1a2e;border-bottom:1px solid #2a2a4a;flex-wrap:wrap}
+.execution-view .step-body{padding:14px 18px 18px}
 .execution-view .step-controls button{background:#2a2a4a;border:1px solid #3a3a5a;color:#c0c0e0;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;transition:.2s}
 .execution-view .step-controls button:hover{background:#3a3a5a}
 .execution-view .step-controls button:disabled{opacity:.4;cursor:default}
@@ -228,9 +229,11 @@ function renderExecution() {
         <button id="exPlay" onclick="exToggle()">▶ Играть</button>
         <button id="exReset" onclick="exReset()">↺ Сброс</button>
       </div>
-      <div class="step-info" id="exInfo"><span class="step-num">Шаг 0 из ${d.execution.length}</span><span class="step-desc">Нажмите "Далее"</span></div>
-      <div class="code-block"><div class="code-header"><span>Пошаговое выполнение</span></div><pre id="exCode"></pre></div>
-      <div class="state-visual" id="exState"><div style="color:#666;text-align:center;padding:16px">Нажмите "Далее"</div></div>
+      <div class="step-body">
+        <div class="step-info" id="exInfo"><span class="step-num">Шаг 0 из ${d.execution.length}</span><span class="step-desc">Нажмите "Далее"</span></div>
+        <div class="code-block"><div class="code-header"><span>Пошаговое выполнение</span></div><pre id="exCode"></pre></div>
+        <div class="state-visual" id="exState"><div style="color:#666;text-align:center;padding:16px">Нажмите "Далее"</div></div>
+      </div>
     </div>`;
   exReset();
 }
